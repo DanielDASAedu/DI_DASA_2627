@@ -180,5 +180,51 @@ void searchWikipedia(List<String>? arguments) async {
 En el código principal, se sustituye la palabra search por wikipedia
 ```
   } else if (arguments.first == 'wikipedia') {
+```
+## Organize Dart code with packages and libraries
+Para crear un package con nombre "command_runner"
+```
+dart create -t package command_runner
+```
+Se sustituye el código por defecto de command_runer_base.dart
+```
+class CommandRunner {
+  /// Runs the command-line application logic with the given arguments.
+  Future<void> run(List<String> input) async {
+    print('CommandRunner received arguments: $input');
+  }
+}
+
+```
+Se actualiza el archivo command_runner.dart para que utilice la clase nueva
+```
+import 'package:command_runner/command_runner.dart';
+
+void main(List<String> arguments) async {
+  var runner = CommandRunner();
+  await runner.run(arguments);
+}
+
+```
+Se indica lo siguiente en el archivo pubspec.yaml de la aplicación CLI para agregar el package command_runner como dependencia 
+```
+dependencies:
+  http: ^1.6.0
+  path: ^1.9.0
+  command_runner:
+    path: ../command_runner
+```
+
+Una vez importado, se importa en el archivo cli.dart y se sustituye el código original por el mostrado abajo.
+Se remueven los métodos principales con la idea de trasladar esa lógica al package.
+```
+
+import 'package:command_runner/command_runner.dart';
+
+void main(List<String> arguments) async {
+  // Create an instance of your new CommandRunner and await its execution
+  var runner = CommandRunner();
+  await runner.run(arguments);
+}
 
 ```
