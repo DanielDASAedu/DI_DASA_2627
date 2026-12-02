@@ -228,3 +228,94 @@ void main(List<String> arguments) async {
 }
 
 ```
+## Define classes and objects
+Se define un enúmerado con dos miembros y una clase, el cuál utiliza para el tipo de su atributo type.
+Además, se definen una serie de campos opcionales indicados con ? y un getter llamado usage
+```
+enum OptionType { flag, option }
+
+class Option {
+  Option(this.name, {required this.type});
+
+    this.name, {
+    required this.type,
+    this.help,
+    this.abbr,
+    this.defaultValue,
+    this.valueHelp,
+  });
+
+  final String name;
+  final OptionType type;
+  final String? help;
+  final String? abbr;
+  final Object? defaultValue;
+  final String? valueHelp;
+
+  String get usage {
+    if (abbr != null) {
+      return '-$abbr,--$name: $help';
+    }
+
+    return '--$name: $help';
+  }
+
+```
+
+Posteriormente, se agrega una nueva clase para almacenar el resultado de la clase Option.
+
+```
+
+class ArgResults {
+  String? command;
+  String? commandArg;
+  Map<Option, Object?> options = {};
+
+  // Returns true if the flag exists and is true.
+  bool flag(String name) {
+    for (var option in options.keys.where(
+      (option) => option.type == OptionType.flag,
+    )) {
+      if (option.name == name) {
+        return options[option] as bool;
+      }
+    }
+    return false;
+  }
+
+  bool hasOption(String name) {
+    return options.keys.any((option) => option.name == name);
+  }
+
+  ({Option option, Object? input}) getOption(String name) {
+    var mapEntry = options.entries.firstWhere(
+      (entry) => entry.key.name == name || entry.key.abbr == name,
+    );
+
+    return (option: mapEntry.key, input: mapEntry.value);
+  }
+}
+
+```
+Una vez creadas ambas clases, se importan a command_runner.dart, de manera que otros paquetes puedan usarlas
+```
+export 'src/arguments.dart';
+
+```
+Luego, en cli.dart, se pega el código de abajo para comprobar que la clase Option funciona correctamente
+```
+import 'package:command_runner/command_runner.dart';
+
+void main() {
+  final verboseOption = Option(
+    'verbose',
+    type: OptionType.flag,
+    abbr: 'v',
+    help: 'Display extra logging information.',
+  );
+
+  print('Defined option: ${verboseOption.name}');
+  print('Usage: ${verboseOption.usage}');
+}
+
+```
