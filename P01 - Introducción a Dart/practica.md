@@ -1247,3 +1247,112 @@ class SearchResults {
 }
 
 ```
+
+## Test your app & code
+
+Se añade tests como dependencia en el pubspec.yaml de wikipedia
+```
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.24.0
+
+```
+
+Se crea un archivo de testeo con sus correspondientes importaciones
+```
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:test/test.dart';
+import 'package:wikipedia/src/model/article.dart';
+import 'package:wikipedia/src/model/search_results.dart';
+import 'package:wikipedia/src/model/summary.dart';
+
+const String dartLangSummaryJson = './test/test_data/dart_lang_summary.json';
+const String catExtractJson = './test/test_data/cat_extract.json';
+const String openSearchResponse = './test/test_data/open_search_response.json';
+
+```
+
+A continuación, se procede a crear una nueva carpeta en tests llamada test_data, la cuál contiene archivos para simular peticiones de la API de la Wikipedia
+
+```
+{
+  "type": "standard",
+  "title": "Dart (programming language)",
+  "displaytitle": "<span class=\"mw-page-title-main\">Dart (programming language)</span>",
+  "namespace": {
+      "id": 0,
+      "text": ""
+  },
+  "wikibase_item": "Q406009",
+  "titles": {
+    "canonical": "Dart_(programming_language)",
+    "normalized": "Dart (programming language)",
+    "display": "<span class=\"mw-page-title-main\">Dart (programming language)</span>"
+  },
+  "pageid": 33033735,
+  "lang": "en",
+  "dir": "ltr",
+  "revision": "1259309990",
+  "tid": "671bc7c6-aa67-11ef-aa2a-7c1da4fbe8fb",
+  "timestamp": "2024-11-24T13:24:16Z",
+  "description": "Programming language",
+  "description_source": "local",
+  "content_urls": {
+    "desktop": {
+      "page": "https://en.wikipedia.org/wiki/Dart_(programming_language)",
+      "revisions": "https://en.wikipedia.org/wiki/Dart_(programming_language)?action=history",
+      "edit": "https://en.wikipedia.org/wiki/Dart_(programming_language)?action=edit",
+      "talk": "https://en.wikipedia.org/wiki/Talk:Dart_(programming_language)"
+    },
+    "mobile": {
+      "page": "https://en.m.wikipedia.org/wiki/Dart_(programming_language)",
+      "revisions": "https://en.m.wikipedia.org/wiki/Special:History/Dart_(programming_language)",
+      "edit": "https://en.m.wikipedia.org/wiki/Dart_(programming_language)?action=edit",
+      "talk": "https://en.m.wikipedia.org/wiki/Talk:Dart_(programming_language)"
+    }
+  },
+  "extract": "Dart is a programming language designed by Lars Bak and Kasper Lund and developed by Google. It can be used to develop web and mobile apps as well as server and desktop applications.",
+  "extract_html": "<p><b>Dart</b> is a programming language designed by Lars Bak and Kasper Lund and developed by Google. It can be used to develop web and mobile apps as well as server and desktop applications.</p>"
+}
+
+```
+
+Posteriormente en ModelTest, se crean los correspondientes tests para comprobar que el modelado de entidades funciona adecuadamente.
+
+```
+void main() {
+  group('deserialize example JSON responses from wikipedia API', () {
+    test('deserialize Dart Programming Language page summary example data from '
+          'json file into a Summary object', () async {
+      final String pageSummaryInput =
+          await File(dartLangSummaryJson).readAsString();
+      final Map<String, Object?> pageSummaryMap =
+          jsonDecode(pageSummaryInput) as Map<String, Object?>;
+      final Summary summary = Summary.fromJson(pageSummaryMap);
+      expect(summary.titles.canonical, 'Dart_(programming_language)');
+    });
+
+    test('deserialize Cat article example data from json file into '
+        'an Article object', () async {
+      final String articleJson = await File(catExtractJson).readAsString();
+      final Map<String, Object?> articleMap =
+          jsonDecode(articleJson) as Map<String, Object?>;
+      final List<Article> articles = Article.listFromJson(articleMap);
+      expect(articles.first.title.toLowerCase(), 'cat');
+    });
+
+    test('deserialize Open Search results example data from json file '
+        'into an SearchResults object', () async {
+      final String resultsString =
+          await File(openSearchResponse).readAsString();
+      final List<Object?> resultsAsList =
+          jsonDecode(resultsString) as List<Object?>;
+      final SearchResults results = SearchResults.fromJson(resultsAsList);
+      expect(results.results.length, greaterThan(1));
+    });
+  });
+}
+
+```
