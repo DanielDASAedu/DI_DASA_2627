@@ -988,3 +988,262 @@ void main(List<String> arguments) {
   commandRunner.run(arguments);
 }
 ```
+## Work with JSON data
+Se crea un package llamado wikipedia en la raíz del proyecto
+```
+dart create wikipedia
+```
+Se crea un pubspec.yaml en la raíz del proyecto
+```
+name: _
+publish_to: none
+
+environment:
+  sdk: ^3.8.1 # IMPORTANT: Adjust this to match your Dart SDK version or a compatible range
+workspace:
+  - cli
+  - command_runner
+  - wikipedia
+
+```
+
+En cada uno de los pubspec.yaml de los packages, para que puedan resolver sus dependencias, se añade la siguiente línea de código
+```
+resolution: workspace # Add this line
+
+```
+
+Posteriormente, para reprsentar un resumen de la wikipedia, se crea una entidad llamada Summary
+```
+import 'title_set.dart';
+
+class Summary {
+  /// Returns a new [Summary] instance.
+  Summary({
+    required this.titles,
+    required this.pageid,
+    required this.extract,
+    required this.extractHtml,
+    required this.lang,
+    required this.dir,
+    this.url,
+    this.description,
+  });
+
+  ///
+  TitlesSet titles;
+
+  /// The page ID
+  int pageid;
+
+  /// First several sentences of an article in plain text
+  String extract;
+
+  /// First several sentences of an article in simple HTML format
+  String extractHtml;
+
+  /// Url to the article on Wikipedia
+  String? url;
+
+  /// The page language code
+  String lang;
+
+  /// The page language direction code
+  String dir;
+
+  /// Wikidata description for the page
+  String? description;
+
+  /// Creates a [Summary] instance from a JSON map.
+  factory Summary.fromJson(Map<String, Object?> json) {
+    return switch (json) {
+      {
+        'titles': final Map<String, Object?> titles,
+        'pageid': final int pageid,
+        'extract': final String extract,
+        'extract_html': final String extractHtml,
+        'lang': final String lang,
+        'dir': final String dir,
+        'content_urls': {
+          'desktop': {'page': final String url},
+          'mobile': {'page': String _},
+        },
+        'description': final String description,
+      } =>
+        Summary(
+          titles: TitlesSet.fromJson(titles),
+          pageid: pageid,
+          extract: extract,
+          extractHtml: extractHtml,
+          lang: lang,
+          dir: dir,
+          url: url,
+          description: description,
+        ),
+      {
+        'titles': final Map<String, Object?> titles,
+        'pageid': final int pageid,
+        'extract': final String extract,
+        'extract_html': final String extractHtml,
+        'lang': final String lang,
+        'dir': final String dir,
+        'content_urls': {
+          'desktop': {'page': final String url},
+          'mobile': {'page': String _},
+        },
+      } =>
+        Summary(
+          titles: TitlesSet.fromJson(titles),
+          pageid: pageid,
+          extract: extract,
+          extractHtml: extractHtml,
+          lang: lang,
+          dir: dir,
+          url: url,
+        ),
+      _ => throw FormatException('Could not deserialize Summary, json=$json'),
+    };
+  }
+
+  @override
+  String toString() =>
+      'Summary['
+      'titles=$titles, '
+      'pageid=$pageid, '
+      'extract=$extract, '
+      'extractHtml=$extractHtml, '
+      'lang=$lang, '
+      'dir=$dir, '
+      'description=$description'
+      ']';
+}
+```
+
+Se crea una nueva entidad llama TitlesSet para representar los títulos
+```
+class TitlesSet {
+  /// Returns a new [TitlesSet] instance.
+  TitlesSet({
+    required this.canonical,
+    required this.normalized,
+    required this.display,
+  });
+
+  /// the DB key (non-prefixed), e.g. may have _ instead of spaces,
+  /// best for making request URIs, still requires Percent-encoding
+  String canonical;
+
+  /// the normalized title (https://www.mediawiki.org/wiki/API:Query#Example_2:_Title_normalization),
+  /// e.g. may have spaces instead of _
+  String normalized;
+
+  /// the title as it should be displayed to the user
+  String display;
+
+  /// Creates a [TitlesSet] instance from a JSON map.
+  factory TitlesSet.fromJson(Map<String, Object?> json) {
+    if (json case {
+      'canonical': final String canonical,
+      'normalized': final String normalized,
+      'display': final String display,
+    }) {
+      return TitlesSet(
+        canonical: canonical,
+        normalized: normalized,
+        display: display,
+      );
+    }
+    throw FormatException('Could not deserialize TitleSet, json=$json');
+  }
+
+  @override
+  String toString() =>
+      'TitlesSet['
+      'canonical=$canonical, '
+      'normalized=$normalized, '
+      'display=$display'
+      ']';
+}
+
+```
+
+Se crea una nueva clase llamada Article para representar los Artícujlos de la Wikipedia
+```
+class Article {
+  Article({required this.title, required this.extract});
+
+  final String title;
+  final String extract;
+
+  static List<Article> listFromJson(Map<String, Object?> json) {
+    final List<Article> articles = <Article>[];
+    if (json case {'query': {'pages': final Map<String, Object?> pages}}) {
+      for (final MapEntry<String, Object?>(:Object? value) in pages.entries) {
+        if (value case {
+          'title': final String title,
+          'extract': final String extract,
+        }) {
+          articles.add(Article(title: title, extract: extract));
+        }
+      }
+      return articles;
+    }
+    throw FormatException('Could not deserialize Article, json=$json');
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'title': title,
+    'extract': extract,
+  };
+
+  @override
+  String toString() {
+    return 'Article{title: $title, extract: $extract}';
+  }
+}
+
+```
+
+Se crea una nueva entidad llamada SearchResults para representar los resultados de búsqueda
+```
+class SearchResult {
+  SearchResult({required this.title, required this.url});
+  final String title;
+  final String url;
+}
+
+class SearchResults {
+  SearchResults(this.results, {this.searchTerm});
+  final List<SearchResult> results;
+  final String? searchTerm;
+
+  /// Creates a [SearchResults] instance from a JSON list.
+  factory SearchResults.fromJson(List<Object?> json) {
+    final List<SearchResult> results = <SearchResult>[];
+    if (json case [
+      String searchTerm,
+      Iterable articleTitles,
+      Iterable _,
+      Iterable urls,
+    ]) {
+      final List titlesList = articleTitles.toList();
+      final List urlList = urls.toList();
+      for (int i = 0; i < articleTitles.length; i++) {
+        results.add(SearchResult(title: titlesList[i], url: urlList[i]));
+      }
+      return SearchResults(results, searchTerm: searchTerm);
+    }
+    throw FormatException('Could not deserialize SearchResults, json=$json');
+  }
+
+  @override
+  String toString() {
+    final StringBuffer pretty = StringBuffer();
+    for (final SearchResult result in results) {
+      pretty.write('${result.url} \n');
+    }
+    return '\nSearchResults for $searchTerm: \n$pretty';
+  }
+}
+
+```
