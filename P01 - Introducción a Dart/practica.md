@@ -840,3 +840,151 @@ void main(List<String> arguments) {
   runner.run(arguments);
 }
 ```
+## Polish your CLI app
+
+Para mejorar la clase HelpCommand, se modifica el método run para utilizar un StringBuffer, que servirá para construir con mayor eficiencia la cadena. Además, se añade el método _renderCommandVerbose para formatear.
+```
+import 'dart:async';
+
+import 'arguments.dart';
+import 'console.dart';
+import 'exceptions.dart';
+
+class HelpCommand extends Command {
+  HelpCommand() {
+    addFlag(
+      'verbose',
+      abbr: 'v',
+      help: 'When true, prints each command and its options.',
+    );
+    addOption(
+      'command',
+      abbr: 'c',
+      help: 'Prints verbose usage for the specified command.',
+    );
+  }
+
+  @override
+  String get name => 'help';
+
+  @override
+  String get description => 'Prints usage information to the command line.';
+
+  @override
+  String? get help => 'Prints this usage information';
+
+  @override
+  FutureOr<String> run(ArgResults args) async {
+    final buffer = StringBuffer();
+    buffer.writeln(runner.usage.titleText);
+
+    if (args.flag('verbose')) {
+      for (var cmd in runner.commands) {
+        buffer.write(_renderCommandVerbose(cmd));
+      }
+
+      return buffer.toString();
+    }
+
+    if (args.hasOption('command')) {
+      var (:option, :input) = args.getOption('command');
+
+      var cmd = runner.commands.firstWhere(
+        (command) => command.name == input,
+        orElse: () {
+          throw ArgumentException('Input $input is not a known command.', name);
+        },
+      );
+
+      return _renderCommandVerbose(cmd);
+    }
+
+    // Verbose is false and no arg was passed in, so print basic usage.
+    for (var command in runner.commands) {
+      buffer.writeln(command.usage);
+    }
+
+    return buffer.toString();
+  }
+
+  String _renderCommandVerbose(Command cmd) {
+    final indent = ' ' * 10;
+    final buffer = StringBuffer();
+    buffer.writeln(cmd.usage.instructionText); //abbr, name: description
+    buffer.writeln('$indent ${cmd.help}');
+    if (cmd.valueHelp != null) {
+      buffer.writeln(
+        '$indent [Argument] Required? ${cmd.requiresArgument}, Type: ${cmd.valueHelp}, Default: ${cmd.defaultValue ?? 'none'}',
+      );
+    }
+    buffer.writeln('$indent Options:');
+    for (var option in cmd.options) {
+      buffer.writeln('$indent ${option.usage}');
+    }
+    return buffer.toString();
+  }
+}
+```
+
+
+Se añade un nuevo atributo a la clase CommandRunner llamado onOutput. Además, se actualiza el método run para que lo utilice.
+
+```
+class CommandRunner {
+  CommandRunner({this.onOutput, this.onError});
+
+  /// If not null, this method is used to handle output. Useful if you want to
+  /// execute code before the output is printed to the console, or if you
+  /// want to do something other than print output the console.
+  /// If null, the onInput method will [print] the output.
+  FutureOr<void> Function(String)? onOutput;
+
+  FutureOr<void> Function(Object)? onError;
+
+    Future<void> run(List<String> input) async {
+    try {
+      final ArgResults results = parse(input);
+      if (results.command != null) {
+        Object? output = await results.command!.run(results);
+        if (onOutput != null) {
+          await onOutput!(output.toString());
+        } else {
+          print(output.toString());
+        }
+      }
+    } on Exception catch (exception) {
+      if (onError != null) {
+        onError!(exception);
+      } else {
+        rethrow;
+      }
+    }
+  }
+
+}
+
+```
+
+Finalmente, en cli.dart, se renueva el código para utilizar la función OnOutput
+```
+import 'package:command_runner/command_runner.dart';
+
+const version = '0.0.1';
+
+void main(List<String> arguments) {
+  var commandRunner = CommandRunner(
+    onOutput: (String output) async {
+      await write(output);
+    },
+    onError: (Object error) {
+      if (error is Error) {
+        throw error;
+      }
+      if (error is Exception) {
+        print(error);
+      }
+    },
+  )..addCommand(HelpCommand());
+  commandRunner.run(arguments);
+}
+```
