@@ -18,12 +18,10 @@
       "dependencies": [
         "command_runner",
         "http",
-        "path"
+        "logging",
+        "wikipedia"
       ],
-      "devDependencies": [
-        "lints",
-        "test"
-      ]
+      "devDependencies": []
     },
     {
       "name": "command_runner",
@@ -95,6 +93,11 @@
     {
       "name": "path",
       "version": "1.9.1",
+      "dependencies": []
+    },
+    {
+      "name": "logging",
+      "version": "1.3.0",
       "dependencies": []
     },
     {
@@ -367,11 +370,6 @@
       "dependencies": [
         "source_span"
       ]
-    },
-    {
-      "name": "logging",
-      "version": "1.3.0",
-      "dependencies": []
     },
     {
       "name": "web_socket",

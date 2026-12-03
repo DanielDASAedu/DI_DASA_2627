@@ -1497,3 +1497,234 @@ export 'src/model/summary.dart';
 export 'src/model/title_set.dart';
 
 ```
+
+Se agregan los paquetes login y wikipedia como dependencias al pubsec.yaml de cli
+```
+dependencies:
+  http: ^1.3.0
+  command_runner:
+    path: ../command_runner
+  # Add the following lines
+  wikipedia:
+    path: ../wikipedia
+  logging: ^1.2.0
+```
+
+Posteriormente, se crea una nueva clase logger que registra mensajes y los almacena en un fichero
+
+```
+import 'dart:io';
+import 'package:logging/logging.dart';
+
+Logger initFileLogger(String name) {
+  hierarchicalLoggingEnabled = true;
+  final logger = Logger(name);
+  final now = DateTime.now();
+
+  final scriptFile = File(Platform.script.toFilePath());
+  final projectDir = scriptFile.parent.parent.path;
+  final dir = Directory('$projectDir/logs');
+  if (!dir.existsSync()) dir.createSync();
+  final logFile = File(
+    '${dir.path}/${now.year}_${now.month}_${now.day}_$name.txt',
+  );
+
+  // Set the logger level to ALL, so it logs all messages regardless of severity.
+  // Level.ALL is useful for development and debugging, but you'll likely want to
+  // use a more restrictive level like Level.INFO or Level.WARNING in production.
+  logger.level = Level.ALL;
+
+  // Listen for log records and write each one to the log file.
+  logger.onRecord.listen((record) {
+    final msg =
+        '[${record.time} - ${record.loggerName}] ${record.level.name}: ${record.message}';
+    logFile.writeAsStringSync('$msg \n', mode: FileMode.append);
+  });
+
+  return logger;
+}
+
+```
+
+Se crea una nueva clase que representa el comando Search
+```+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:command_runner/command_runner.dart';
+import 'package:logging/logging.dart';
+import 'package:wikipedia/wikipedia.dart';
+
+class SearchCommand extends Command {
+  SearchCommand({required this.logger}) {
+    addFlag(
+      'im-feeling-lucky',
+      help:
+          'If true, prints the summary of the top article that the search returns.',
+    );
+  }
+
+  final Logger logger;
+
+  @override
+  String get description => 'Search for Wikipedia articles.';
+
+  @override
+  bool get requiresArgument => true;
+
+  @override
+  String get name => 'search';
+
+  @override
+  String get valueHelp => 'STRING';
+
+  @override
+  String get help =>
+      'Prints a list of links to Wikipedia articles that match the given term.';
+
+  @override
+  FutureOr<String> run(ArgResults args) async {
+    if (requiresArgument &&
+        (args.commandArg == null || args.commandArg!.isEmpty)) {
+      throw ArgumentException('Please include a search term', name);
+    }
+
+    final buffer = StringBuffer('Search results:\n');
+    try {
+      final SearchResults results = await search(args.commandArg!);
+
+      if (args.flag('im-feeling-lucky')) {
+        final title = results.results.first.title;
+        final Summary article = await getArticleSummaryByTitle(title);
+        buffer.writeln('Lucky you!');
+        buffer.writeln(article.titles.normalized.titleText);
+        if (article.description != null) {
+          buffer.writeln(article.description);
+        }
+        buffer.writeln(article.extract);
+        buffer.writeln();
+        buffer.writeln('All results:');
+      }
+
+      for (var result in results.results) {
+        buffer.writeln('${result.title} - ${result.url}');
+      }
+      return buffer.toString();
+    } on HttpException catch (e) {
+      logger
+        ..warning(e.message)
+        ..warning(e.uri)
+        ..info(usage);
+      return e.message;
+    } on FormatException catch (e) {
+      logger
+        ..warning(e.message)
+        ..warning(e.source)
+        ..info(usage);
+      return e.message;
+    }
+  }
+}
+
+
+```
+
+Posteriormente, se crea el comando GetArticleCommand
+
+```
+import 'dart:async';
+import 'dart:io';
+
+import 'package:command_runner/command_runner.dart';
+import 'package:logging/logging.dart';
+import 'package:wikipedia/wikipedia.dart';
+
+class GetArticleCommand extends Command {
+  GetArticleCommand({required this.logger});
+
+  final Logger logger;
+
+  @override
+  String get description => 'Read an article from Wikipedia';
+
+  @override
+  String get name => 'article';
+
+  @override
+  String get help => 'Gets an article by exact canonical wikipedia title.';
+
+  @override
+  String get defaultValue => 'cat';
+
+  @override
+  String get valueHelp => 'STRING';
+
+  @override
+  FutureOr<String> run(ArgResults args) async {
+    try {
+      var title = args.commandArg ?? defaultValue;
+      final List<Article> articles = await getArticleByTitle(title);
+      // API returns a list of articles, but we only care about the closest hit.
+      final article = articles.first;
+      final buffer = StringBuffer('\n=== ${article.title.titleText} ===\n\n');
+      buffer.write(article.extract.split(' ').take(500).join(' '));
+      return buffer.toString();
+    } on HttpException catch (e) {
+      logger
+        ..warning(e.message)
+        ..warning(e.uri)
+        ..info(usage);
+      return e.message;
+    } on FormatException catch (e) {
+      logger
+        ..warning(e.message)
+        ..warning(e.source)
+        ..info(usage);
+      return e.message;
+    }
+  }
+}
+
+```
+
+Se añaden las importaciones al archivo cli/lib/cli.dart
+```
+export 'src/commands/get_article.dart';
+export 'src/commands/search.dart';
+export 'src/logger.dart';
+
+
+```
+
+Se modifica la función main para inicializar el logger y registrar los comandos
+```
+import 'package:cli/cli.dart';
+import 'package:command_runner/command_runner.dart';
+
+void main(List<String> arguments) async {
+  final errorLogger = initFileLogger('errors');
+  final app =
+      CommandRunner(
+          onOutput: (String output) async {
+            await write(output);
+          },
+          onError: (Object error) {
+            if (error is Error) {
+              errorLogger.severe(
+                '[Error] ${error.toString()}\n${error.stackTrace}',
+              );
+              throw error;
+            }
+            if (error is Exception) {
+              errorLogger.warning(error);
+              print(error);
+            }
+          },
+        )
+        ..addCommand(HelpCommand())
+        ..addCommand(SearchCommand(logger: errorLogger))
+        ..addCommand(GetArticleCommand(logger: errorLogger));
+
+  app.run(arguments);
+}
+```
