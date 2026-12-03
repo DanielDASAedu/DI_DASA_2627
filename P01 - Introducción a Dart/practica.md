@@ -574,3 +574,89 @@ void main(List<String> arguments) {
 }
 
 ```
+
+## Handle errors gracefully
+Se crea un archivo llamado exceptions.dart que contiene una excepción personalizada
+```
+class ArgumentException extends FormatException {
+  /// The command that was parsed before discovering the error.
+  ///
+  /// This will be empty if the error was on the root parser.
+  final String? command;
+
+  /// The name of the argument that was being parsed when the error was
+  /// discovered.
+  final String? argumentName;
+
+  ArgumentException(
+    super.message, [
+    this.command,
+    this.argumentName,
+    super.source,
+    super.offset,
+  ]);
+
+  @override
+  String toString() {
+    return 'ArgumentException: $message';
+  }
+}
+
+```
+En la clase CommandRunner, se añade un nuevo atributo opcional para poder gestionar las excepciones con lógica personalizada.
+```
+class CommandRunner {
+  // Add a constructor that accepts the optional callback.
+  CommandRunner({this.onError});
+
+  final Map<String, Command> _commands = <String, Command>{};
+
+  UnmodifiableSetView<Command> get commands =>
+      UnmodifiableSetView<Command>(<Command>{..._commands.values});
+
+  // Define the onError property.
+  FutureOr<void> Function(Object)? onError;
+
+  // The rest of the class implementation...
+}
+
+```
+Además, se modifica el metodo run de la clase para controlar las excepciones.
+```
+class CommandRunner {
+  // Add a constructor that accepts the optional callback.
+  CommandRunner({this.onError});
+
+  final Map<String, Command> _commands = <String, Command>{};
+
+  UnmodifiableSetView<Command> get commands =>
+      UnmodifiableSetView<Command>(<Command>{..._commands.values});
+
+  // Define the onError property.
+  FutureOr<void> Function(Object)? onError;
+
+  // The rest of the class implementation...
+}
+```
+Posteriormente, se modifica el código de cli.dart para pasar una función anónima que contiene la lógica para gestionar las excepciones.
+```
+import 'package:command_runner/command_runner.dart';
+
+const version = '0.0.1';
+
+void main(List<String> arguments) {
+  // [Step 6 update] Add onError method
+  var commandRunner = CommandRunner(
+    onError: (Object error) {
+      if (error is Error) {
+        throw error;
+      }
+      if (error is Exception) {
+        print(error);
+      }
+    },
+  )..addCommand(HelpCommand());
+  commandRunner.run(arguments);
+}
+
+```
