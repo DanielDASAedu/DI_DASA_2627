@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:namer_app/big_card.dart';
+import 'package:namer_app/favorites_page.dart';
 import 'package:namer_app/generator_page.dart';
 import 'package:namer_app/my_app_state.dart';
 import 'package:provider/provider.dart';
@@ -20,7 +21,7 @@ class _MyHomePageState extends State<MyHomePage> {
       case 0:
         page = GeneratorPage();
       case 1:
-        page = Placeholder();
+        page = FavoritesPage();
       default:
         throw UnimplementedError('no widget for $selectedIndex');
     }
