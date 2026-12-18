@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/models/product.dart';
+import 'package:practica_refactorizacion/theme/app_colors.dart';
 import 'package:practica_refactorizacion/theme/app_text_styles.dart';
 import 'package:practica_refactorizacion/widgets/primary_button.dart';
 import 'package:practica_refactorizacion/widgets/product_card.dart';
@@ -34,7 +35,7 @@ class HomeScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: const Color(0xFFE9E8FF),
+            color:  AppColors.indicatorColor,
             borderRadius: BorderRadius.circular(22),
           ),
           child: Column(

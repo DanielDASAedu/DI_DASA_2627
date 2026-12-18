@@ -4,6 +4,7 @@ import 'package:practica_refactorizacion/models/product.dart';
 import 'package:practica_refactorizacion/screens/favorites_screen.dart';
 import 'package:practica_refactorizacion/screens/home_screen.dart';
 import 'package:practica_refactorizacion/screens/products_screen.dart';
+import 'package:practica_refactorizacion/theme/app_colors.dart';
 import 'package:practica_refactorizacion/theme/app_text_styles.dart';
 
 void main() {
@@ -20,9 +21,12 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF5146D8)),
-        scaffoldBackgroundColor: const Color(0xFFF5F5FA),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.backgroundPrimary,
+        ),
+        scaffoldBackgroundColor: AppColors.widgetBackground,
       ),
+
       home: const StoreApp(),
     );
   }
@@ -114,7 +118,7 @@ class _StoreAppState extends State<StoreApp> {
     return Scaffold(
       appBar: AppBar(
         title: Text(pageTitle, style: AppTextStyles.pageTitle),
-        backgroundColor: const Color(0xFFF5F5FA),
+        backgroundColor: AppColors.widgetBackground,
         elevation: 0,
       ),
       body: pageContent,
@@ -125,8 +129,8 @@ class _StoreAppState extends State<StoreApp> {
             currentIndex = index;
           });
         },
-        backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFE9E8FF),
+        backgroundColor: AppColors.surface,
+        indicatorColor: AppColors.indicatorColor,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),

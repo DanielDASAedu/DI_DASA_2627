@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/models/product.dart';
+import 'package:practica_refactorizacion/theme/app_colors.dart';
 
 class SampleProducts {
 
@@ -11,7 +12,7 @@ class SampleProducts {
     category: 'Audio',
     price: 89.99,
     icon: Icons.headphones_rounded,
-    color: const Color(0xFFE8E5FF),
+    color: AppColors.headphonesCategoryBackground,
   ),
   Product(
     id: 2,
@@ -20,7 +21,7 @@ class SampleProducts {
     category: 'Wearables',
     price: 129.90,
     icon: Icons.watch_rounded,
-    color: const Color(0xFFE1F2EF),
+    color:AppColors.smartwatchCategoryBackground,
   ),
   Product(
     id: 3,
@@ -29,7 +30,7 @@ class SampleProducts {
     category: 'Audio',
     price: 49.90,
     icon: Icons.speaker_rounded,
-    color: const Color(0xFFFFEBD9),
+    color:AppColors.miniSpeakerCategoryBackground,
   ),
   Product(
     id: 4,
@@ -38,7 +39,7 @@ class SampleProducts {
     category: 'Accesorios',
     price: 74.50,
     icon: Icons.keyboard_rounded,
-    color: const Color(0xFFFCE4EC),
+    color: AppColors.keyboardCategoryBackground,
   ),
 ];
 

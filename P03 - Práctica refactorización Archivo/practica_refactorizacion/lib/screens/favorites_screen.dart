@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/models/product.dart';
+import 'package:practica_refactorizacion/theme/app_colors.dart';
 import 'package:practica_refactorizacion/theme/app_text_styles.dart';
 import 'package:practica_refactorizacion/widgets/primary_button.dart';
 import 'package:practica_refactorizacion/widgets/product_card.dart';
@@ -33,16 +34,16 @@ class FavoritesScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE9E8F0)),
+              border: Border.all(color: AppColors.border),
             ),
             child: Column(
               children: [
                 const Icon(
                   Icons.favorite_border_rounded,
                   size: 48,
-                  color: Color(0xFFAAA9BA),
+                  color: AppColors.iconUnSelected,
                 ),
                 const SizedBox(height: 12),
                 const Text(
