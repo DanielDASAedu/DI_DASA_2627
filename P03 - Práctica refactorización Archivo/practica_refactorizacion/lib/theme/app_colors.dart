@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-class AppColors {
+abstract class AppColors {
   static const Color headphonesCategoryBackground = Color(0xFFE8E5FF);
   static const Color smartwatchCategoryBackground = Color(0xFFE1F2EF);
   static const Color miniSpeakerCategoryBackground = Color(0xFFFFEBD9);

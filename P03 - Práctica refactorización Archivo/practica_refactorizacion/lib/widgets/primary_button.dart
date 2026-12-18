@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/theme/app_colors.dart';
+import 'package:practica_refactorizacion/theme/app_dimensions.dart';
 import 'package:practica_refactorizacion/theme/app_text_styles.dart';
 
 class PrimaryButton extends StatelessWidget {
@@ -20,8 +21,8 @@ class PrimaryButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.backgroundPrimary,
         foregroundColor: AppColors.surface,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.horizontalPrimaryButtonPadding, vertical: AppSpacing.verticalPrimaryButtonPadding),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.primaryButton)),
       ),
       icon:  Icon(icon),
       label:  Text(

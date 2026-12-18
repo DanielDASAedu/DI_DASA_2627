@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/theme/app_colors.dart';
 
-class AppTextStyles {
+abstract class AppTextStyles {
   static const TextStyle bannerTitle = TextStyle(
     fontSize: 23,
     height: 1.15,

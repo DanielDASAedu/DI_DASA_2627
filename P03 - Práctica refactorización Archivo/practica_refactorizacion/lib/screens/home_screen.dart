@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/models/product.dart';
 import 'package:practica_refactorizacion/theme/app_colors.dart';
+import 'package:practica_refactorizacion/theme/app_dimensions.dart';
 import 'package:practica_refactorizacion/theme/app_text_styles.dart';
 import 'package:practica_refactorizacion/widgets/primary_button.dart';
 import 'package:practica_refactorizacion/widgets/product_card.dart';
@@ -23,20 +24,25 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sliderPadding,
+        AppSpacing.sliderPadding,
+        AppSpacing.sliderPadding,
+        AppSpacing.sliderBottomPadding,
+      ),
       children: [
         SectionTitle(
           title: "Hola, bienvenido",
           subtitle: "Descubre productos para tu día a día.",
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.xl),
 
         // Banner principal.
         Container(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(AppSpacing.bannerPadding),
           decoration: BoxDecoration(
             color:  AppColors.indicatorColor,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(AppRadius.bannerBorder),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,12 +51,12 @@ class HomeScreen extends StatelessWidget {
                 'La tecnología que\nva contigo',
                 style: AppTextStyles.bannerTitle
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.xs),
               const Text(
                 'Encuentra tus próximos productos favoritos.',
                 style: AppTextStyles.bannerSubtitle,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               PrimaryButton(
                 updateScreen: updateScreen,
                 data: "Explorar catálogo",
@@ -59,7 +65,7 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 26),
+        const SizedBox(height: AppSpacing.x3l),
 
         // Encabezado de sección.
         Row(
@@ -78,7 +84,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.xs),
 
         // Tarjetas de productos destacados.
         ...products.take(2).map((product) {

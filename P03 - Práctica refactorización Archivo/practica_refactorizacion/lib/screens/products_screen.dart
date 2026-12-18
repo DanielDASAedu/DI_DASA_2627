@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/models/product.dart';
+import 'package:practica_refactorizacion/theme/app_dimensions.dart';
 import 'package:practica_refactorizacion/theme/app_text_styles.dart';
 import 'package:practica_refactorizacion/widgets/primary_button.dart';
 import 'package:practica_refactorizacion/widgets/product_card.dart';
@@ -22,14 +23,19 @@ class ProductsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sliderPadding,
+        AppSpacing.sliderPadding,
+        AppSpacing.sliderPadding,
+        AppSpacing.sliderBottomPadding,
+      ),
       children: [
         SectionTitle(
           title: "Todos los productos",
           subtitle: "Encuentra el producto que mejor se adapta a ti.",
         ),
-        
-        const SizedBox(height: 16),
+
+        const SizedBox(height: AppSpacing.lg),
 
         PrimaryButton(
           updateScreen: updateScreen,
@@ -37,20 +43,18 @@ class ProductsScreen extends StatelessWidget {
           data: "Ver mis favoritos",
         ),
 
-        const SizedBox(height: 22),
+        const SizedBox(height: AppSpacing.x3l),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Catálogo completo',
-              style: AppTextStyles.bodyTitle
-            ),
+            const Text('Catálogo completo', style: AppTextStyles.bodyTitle),
             Text(
               '${products.length} productos',
-              style: AppTextStyles.totalProducts ),
+              style: AppTextStyles.totalProducts,
+            ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpacing.sm),
 
         // Tarjetas de todos los productos.
         ...products.map((product) {

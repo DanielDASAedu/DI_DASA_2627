@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/models/product.dart';
 import 'package:practica_refactorizacion/theme/app_colors.dart';
+import 'package:practica_refactorizacion/theme/app_dimensions.dart';
 import 'package:practica_refactorizacion/theme/app_text_styles.dart';
 import 'package:practica_refactorizacion/widgets/primary_button.dart';
 import 'package:practica_refactorizacion/widgets/product_card.dart';
@@ -22,41 +23,50 @@ class FavoritesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sliderPadding,
+        AppSpacing.sliderPadding,
+        AppSpacing.sliderPadding,
+        AppSpacing.sliderBottomPadding,
+      ),
       children: [
         SectionTitle(
           title: "Tus favoritos",
           subtitle: "Aquí encontrarás los productos que has guardado.",
         ),
 
-        const SizedBox(height: 22),
+        const SizedBox(height: AppSpacing.xxl),
         if (favoriteIds.isEmpty)
           Container(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(
+              AppSpacing.emptyFavoritesMessagePadding,
+            ),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(
+                AppRadius.emptyFavoritesMessageBorder,
+              ),
               border: Border.all(color: AppColors.border),
             ),
             child: Column(
               children: [
                 const Icon(
                   Icons.favorite_border_rounded,
-                  size: 48,
+                  size: AppDimension.emptyStateIconSize,
                   color: AppColors.iconUnSelected,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 const Text(
                   'Todavía no tienes favoritos',
-                  style: AppTextStyles.favoriteTitle
+                  style: AppTextStyles.favoriteTitle,
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpacing.xxs),
                 const Text(
                   'Pulsa el corazón de un producto para guardarlo aquí.',
                   textAlign: TextAlign.center,
                   style: AppTextStyles.favoriteSubtitle,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.lg),
                 PrimaryButton(
                   updateScreen: updateScreen,
                   icon: Icons.storefront_outlined,
@@ -76,7 +86,7 @@ class FavoritesScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
 
           // Tarjetas de los productos favoritos.
           ...favoriteProducts.map((product) {
