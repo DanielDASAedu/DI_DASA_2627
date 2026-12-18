@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/models/product.dart';
+import 'package:practica_refactorizacion/theme/app_text_styles.dart';
 import 'package:practica_refactorizacion/widgets/primary_button.dart';
 import 'package:practica_refactorizacion/widgets/product_card.dart';
 import 'package:practica_refactorizacion/widgets/section_title.dart';
@@ -41,17 +42,12 @@ class HomeScreen extends StatelessWidget {
             children: [
               const Text(
                 'La tecnología que\nva contigo',
-                style: TextStyle(
-                  fontSize: 23,
-                  height: 1.15,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF25243A),
-                ),
+                style: AppTextStyles.bannerTitle
               ),
               const SizedBox(height: 8),
               const Text(
                 'Encuentra tus próximos productos favoritos.',
-                style: TextStyle(fontSize: 14, color: Color(0xFF65647A)),
+                style: AppTextStyles.bannerSubtitle,
               ),
               const SizedBox(height: 16),
               PrimaryButton(
@@ -70,20 +66,13 @@ class HomeScreen extends StatelessWidget {
           children: [
             const Text(
               'Productos destacados',
-              style: TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF25243A),
-              ),
+              style: AppTextStyles.bodyTitle
             ),
             TextButton(
               onPressed: updateScreen,
               child: const Text(
                 'Ver todos',
-                style: TextStyle(
-                  color: Color(0xFF5146D8),
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppTextStyles.link
               ),
             ),
           ],

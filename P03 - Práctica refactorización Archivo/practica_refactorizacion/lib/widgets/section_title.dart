@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:practica_refactorizacion/theme/app_text_styles.dart';
 
 class SectionTitle extends StatelessWidget {
   final String title;
@@ -10,19 +11,9 @@ class SectionTitle extends StatelessWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 25,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF25243A),
-          ),
-        ),
+        Text(title, style: AppTextStyles.title),
         const SizedBox(height: 6),
-        Text(
-          subtitle,
-          style: TextStyle(fontSize: 14, color: Color(0xFF77768A)),
-        ),
+        Text(subtitle, style: AppTextStyles.subtitle),
       ],
     );
   }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/models/product.dart';
+import 'package:practica_refactorizacion/theme/app_text_styles.dart';
 import 'package:practica_refactorizacion/widgets/primary_button.dart';
 import 'package:practica_refactorizacion/widgets/product_card.dart';
 import 'package:practica_refactorizacion/widgets/section_title.dart';
@@ -42,16 +43,11 @@ class ProductsScreen extends StatelessWidget {
           children: [
             const Text(
               'Catálogo completo',
-              style: TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF25243A),
-              ),
+              style: AppTextStyles.bodyTitle
             ),
             Text(
               '${products.length} productos',
-              style: const TextStyle(fontSize: 12, color: Color(0xFF858397)),
-            ),
+              style: AppTextStyles.totalProducts ),
           ],
         ),
         const SizedBox(height: 10),

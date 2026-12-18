@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/models/product.dart';
+import 'package:practica_refactorizacion/theme/app_text_styles.dart';
 import 'package:practica_refactorizacion/widgets/primary_button.dart';
 import 'package:practica_refactorizacion/widgets/product_card.dart';
 import 'package:practica_refactorizacion/widgets/section_title.dart';
@@ -46,17 +47,13 @@ class FavoritesScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 const Text(
                   'Todavía no tienes favoritos',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF25243A),
-                  ),
+                  style: AppTextStyles.favoriteTitle
                 ),
                 const SizedBox(height: 6),
                 const Text(
                   'Pulsa el corazón de un producto para guardarlo aquí.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: Color(0xFF77768A)),
+                  style: AppTextStyles.favoriteSubtitle,
                 ),
                 const SizedBox(height: 16),
                 PrimaryButton(
@@ -71,17 +68,10 @@ class FavoritesScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Productos guardados',
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF25243A),
-                ),
-              ),
+              const Text('Productos guardados', style: AppTextStyles.bodyTitle),
               Text(
                 '${favoriteProducts.length} productos',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF858397)),
+                style: AppTextStyles.totalProducts,
               ),
             ],
           ),

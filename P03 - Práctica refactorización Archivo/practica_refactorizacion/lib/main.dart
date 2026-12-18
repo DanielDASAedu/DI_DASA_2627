@@ -4,6 +4,7 @@ import 'package:practica_refactorizacion/models/product.dart';
 import 'package:practica_refactorizacion/screens/favorites_screen.dart';
 import 'package:practica_refactorizacion/screens/home_screen.dart';
 import 'package:practica_refactorizacion/screens/products_screen.dart';
+import 'package:practica_refactorizacion/theme/app_text_styles.dart';
 
 void main() {
   runApp(const MyApp());
@@ -112,14 +113,7 @@ class _StoreAppState extends State<StoreApp> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          pageTitle,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF25243A),
-          ),
-        ),
+        title: Text(pageTitle, style: AppTextStyles.pageTitle),
         backgroundColor: const Color(0xFFF5F5FA),
         elevation: 0,
       ),
