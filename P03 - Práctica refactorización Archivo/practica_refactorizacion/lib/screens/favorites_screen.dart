@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/models/product.dart';
+import 'package:practica_refactorizacion/widgets/primary_button.dart';
 import 'package:practica_refactorizacion/widgets/product_card.dart';
+import 'package:practica_refactorizacion/widgets/section_title.dart';
 
 class FavoritesScreen extends StatelessWidget {
   final List<Product> favoriteProducts;
@@ -20,19 +22,11 @@ class FavoritesScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
       children: [
-        const Text(
-          'Tus favoritos',
-          style: TextStyle(
-            fontSize: 25,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF25243A),
-          ),
+        SectionTitle(
+          title: "Tus favoritos",
+          subtitle: "Aquí encontrarás los productos que has guardado.",
         ),
-        const SizedBox(height: 6),
-        const Text(
-          'Aquí encontrarás los productos que has guardado.',
-          style: TextStyle(fontSize: 14, color: Color(0xFF77768A)),
-        ),
+
         const SizedBox(height: 22),
         if (favoriteIds.isEmpty)
           Container(
@@ -65,24 +59,10 @@ class FavoritesScreen extends StatelessWidget {
                   style: TextStyle(fontSize: 13, color: Color(0xFF77768A)),
                 ),
                 const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: updateScreen,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF5146D8),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 14,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  icon: const Icon(Icons.storefront_outlined),
-                  label: const Text(
-                    'Ir al catálogo',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
+                PrimaryButton(
+                  updateScreen: updateScreen,
+                  icon: Icons.storefront_outlined,
+                  data: "Ir al catálogo",
                 ),
               ],
             ),

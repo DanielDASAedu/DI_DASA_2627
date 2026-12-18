@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/models/product.dart';
+import 'package:practica_refactorizacion/widgets/primary_button.dart';
 import 'package:practica_refactorizacion/widgets/product_card.dart';
+import 'package:practica_refactorizacion/widgets/section_title.dart';
 
 class HomeScreen extends StatelessWidget {
   final List<Product> products;
@@ -21,18 +23,9 @@ class HomeScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
       children: [
-        const Text(
-          'Hola, bienvenido',
-          style: TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF25243A),
-          ),
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'Descubre productos para tu día a día.',
-          style: TextStyle(fontSize: 15, color: Color(0xFF77768A)),
+        SectionTitle(
+          title: "Hola, bienvenido",
+          subtitle: "Descubre productos para tu día a día.",
         ),
         const SizedBox(height: 20),
 
@@ -61,24 +54,10 @@ class HomeScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 14, color: Color(0xFF65647A)),
               ),
               const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: updateScreen,
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF5146D8),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 14,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                icon: const Icon(Icons.storefront_outlined),
-                label: const Text(
-                  'Explorar catálogo',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
+              PrimaryButton(
+                updateScreen: updateScreen,
+                data: "Explorar catálogo",
+                icon: Icons.storefront_outlined,
               ),
             ],
           ),

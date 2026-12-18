@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/models/product.dart';
+import 'package:practica_refactorizacion/widgets/primary_button.dart';
 import 'package:practica_refactorizacion/widgets/product_card.dart';
+import 'package:practica_refactorizacion/widgets/section_title.dart';
 
 class ProductsScreen extends StatelessWidget {
   final List<Product> products;
@@ -21,36 +23,19 @@ class ProductsScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
       children: [
-        const Text(
-          'Todos los productos',
-          style: TextStyle(
-            fontSize: 25,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF25243A),
-          ),
+        SectionTitle(
+          title: "Todos los productos",
+          subtitle: "Encuentra el producto que mejor se adapta a ti.",
         ),
-        const SizedBox(height: 6),
-        const Text(
-          'Encuentra el producto que mejor se adapta a ti.',
-          style: TextStyle(fontSize: 14, color: Color(0xFF77768A)),
-        ),
+        
         const SizedBox(height: 16),
-        FilledButton.icon(
-          onPressed: updateScreen,
-          style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFF5146D8),
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          icon: const Icon(Icons.favorite_border_rounded),
-          label: const Text(
-            'Ver mis favoritos',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
+
+        PrimaryButton(
+          updateScreen: updateScreen,
+          icon: Icons.favorite_border_rounded,
+          data: "Ver mis favoritos",
         ),
+
         const SizedBox(height: 22),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
