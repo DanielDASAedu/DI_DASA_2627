@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:practica_refactorizacion/models/product.dart';
+import 'package:practica_refactorizacion/theme/app_text_styles.dart';
 
 class ProductCard extends StatelessWidget {
   const new({
@@ -40,21 +41,13 @@ class ProductCard extends StatelessWidget {
         ),
         title: Text(
           product.name,
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF25243A),
-          ),
+          style: AppTextStyles.cardTitle
         ),
         subtitle: Text(
           '${product.category} · ${product.description}\n€${(product.price).toStringAsFixed(2)}',
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 12,
-            height: 1.5,
-            color: Color(0xFF77768A),
-          ),
+          style: AppTextStyles.cardSubtitle
         ),
         trailing: IconButton(
           onPressed: () => toggleFavorite(product.id),

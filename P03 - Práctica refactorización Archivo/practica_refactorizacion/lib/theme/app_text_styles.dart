@@ -53,4 +53,17 @@ class AppTextStyles {
     fontWeight: FontWeight.bold,
     color: Color(0xFF25243A),
   );
+  static const TextStyle primaryButton = TextStyle(fontWeight: FontWeight.w600);
+
+  static const TextStyle cardTitle =  TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF25243A),
+          );
+
+          static const TextStyle cardSubtitle =  TextStyle(
+            fontSize: 12,
+            height: 1.5,
+            color: Color(0xFF77768A),
+          );
 }
